@@ -1096,11 +1096,12 @@ void setDirection(int8_t direction) {
 }
 
 void updateDisplay(int azimuth) {
-  static float filter = static_cast<float>(azimuth);
+  const int externalAzimuth = rotor::displayAngle(azimuth);
+  static float filter = static_cast<float>(externalAzimuth);
   static int lastDrawn = -1;
   static unsigned long lastMs = 0;
 
-  filter += 0.28f * (static_cast<float>(azimuth) - filter);
+  filter += 0.28f * (static_cast<float>(externalAzimuth) - filter);
   const int filtered = constrain(static_cast<int>(lroundf(filter)), 0, 360);
   rotor::updateDisplayedAzimuth(filtered);
 

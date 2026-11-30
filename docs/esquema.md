@@ -28,14 +28,15 @@ com o mundo externo. O diagrama vetorial está em [`esquema.svg`](esquema.svg).
 **Leitura no firmware** (`src/main.cpp`, `readAzimuth()`):
 
 - 10 amostras consecutivas, média aritmética.
-- `kAdcMin = 100` → **0°**
-- `kAdcMax = 3900` → **360°**
-- `map()` + `constrain(0, 360)`.
+- `kAdcSouthStart = 100` → **Sul (180°)**
+- metade da resistência → **Norte (0°/360°)**
+- `kAdcSouthEnd = 3900` → **Sul (180°)**
+- Internamente o curso é desenrolado de 180° a 540°; a interface mostra 0°–360°.
 
 > Use um potenciômetro **linear** (B10K), não logarítmico. Se o valor parar
-> antes de 0° ou 360°, ajuste `kAdcMin`/`kAdcMax` em `src/main.cpp` com o valor
-> bruto lido nos extremos mecânicos. O ADC do ESP32 é não-linear nas pontas;
-> deixe uma pequena folga em relação a 0 e 4095.
+> antes do Sul/Norte esperado, ajuste `kAdcSouthStart`/`kAdcSouthEnd` em
+> `src/main.cpp` com os valores brutos lidos nos extremos mecânicos. O ADC do
+> ESP32 é não-linear nas pontas; deixe uma pequena folga em relação a 0 e 4095.
 
 ## 2. Saída dos relés (motor)
 
@@ -94,5 +95,5 @@ com o mundo externo. O diagrama vetorial está em [`esquema.svg`](esquema.svg).
 |---|---|
 | Definição dos pinos | `include/config.h` |
 | Lógica dos relés e watchdog | `src/hardware/motor.cpp` |
-| Leitura e calibração do ADC | `src/main.cpp` (`readAzimuth()`, `kAdcMin`, `kAdcMax`) |
+| Leitura e calibração do ADC | `src/main.cpp` (`readAzimuth()`, `kAdcSouthStart`, `kAdcSouthEnd`) |
 | Configuração SPI do display/touch | `include/hardware/lgfx_rotor.hpp` |

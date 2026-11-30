@@ -14,8 +14,12 @@
 
 namespace {
 
-constexpr int kAdcMin = 100;   // leitura do potenciômetro em 0 graus
-constexpr int kAdcMax = 3900;  // leitura do potenciômetro em 360 graus
+// Os fins de curso físicos ficam no Sul (180°); o meio da resistência é o Norte.
+// O ângulo interno é "desenrolado": Sul = 180°, Norte = 360°, Sul = 540°.
+constexpr int kAdcSouthStart = 100;   // Sul, início do curso (resistência mínima)
+constexpr int kAdcSouthEnd   = 3900;  // Sul, fim do curso (resistência máxima)
+constexpr int kSouthAngle    = 180;
+constexpr int kPotSpanDeg    = 360;
 
 WiFiManager wm;
 
@@ -45,8 +49,15 @@ void startPortal() {
 int readAzimuth() {
   long sum = 0;
   for (int i = 0; i < 10; ++i) sum += analogRead(config::kPinPotRotor);
-  const int value = static_cast<int>(sum / 10);
-  return constrain(map(value, kAdcMin, kAdcMax, 0, 360), 0, 360);
+  const int value = constrain(static_cast<int>(sum / 10), kAdcSouthStart, kAdcSouthEnd);
+  const int halfAdc = (kAdcSouthStart + kAdcSouthEnd) / 2;
+  const int angle =
+      (value < halfAdc)
+          ? map(value, kAdcSouthStart, halfAdc, kSouthAngle,
+                kSouthAngle + kPotSpanDeg / 2)
+          : map(value, halfAdc, kAdcSouthEnd, kSouthAngle + kPotSpanDeg / 2,
+                kSouthAngle + kPotSpanDeg);
+  return constrain(angle, kSouthAngle, kSouthAngle + kPotSpanDeg);
 }
 
 void handleNetworkSetup() {

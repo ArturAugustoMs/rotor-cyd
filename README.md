@@ -311,7 +311,9 @@ antena e o indicativo da estação são salvos no NVS e podem ser alterados na a
 Se mudar `kPortalApName`, rode `python scripts/gen_ap_qr.py` e recompile para
 atualizar o QR exibido na tela.
 
-Os limites do potenciômetro estão em `src/main.cpp` (`kAdcMin` / `kAdcMax`).
+Os limites do potenciômetro estão em `src/main.cpp` (`kAdcSouthStart` /
+`kAdcSouthEnd`): os extremos da resistência são o Sul (180°) e o meio é o
+Norte (0°/360°).
 
 ---
 

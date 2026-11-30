@@ -7,6 +7,11 @@ namespace rotor {
 /** Fins de curso mecânicos do rotor (graus). */
 constexpr int kAngleMin = 0;
 constexpr int kAngleMax = 360;
+/** Faixa interna do potenciômetro: Sul = 180°, Norte = 360°, Sul = 540°. */
+constexpr int kInternalMin = 180;
+constexpr int kInternalMax = 540;
+/** Converte o azimute interno (180..540) para o externo (0..360). */
+int displayAngle(int internalAzimuth);
 /** Margem para considerar o alvo atingido sem ficar oscilando. */
 constexpr int kTargetToleranceDeg = 2;
 /** Aborta antes do corte de 60 s do motor.cpp. */
