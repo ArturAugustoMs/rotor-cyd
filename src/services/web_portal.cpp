@@ -179,7 +179,7 @@ String buildScanJson(int16_t count) {
   return out;
 }
 
-/** Varredura assíncrona: a primeira chamada inicia, as seguintes consultam. */
+/** Varredura de redes: tenta async e faz fallback síncrono para maior robustez. */
 void handleWifiScan() {
   // Serve o último resultado por alguns segundos; evita travar a HTTP
   // enquanto o rádio está ocupado e mantém a lista estável na tela.
@@ -191,12 +191,29 @@ void handleWifiScan() {
   }
 
   JsonDocument doc;
+  const wifi_mode_t mode = WiFi.getMode();
+  if (mode == WIFI_OFF) WiFi.mode(WIFI_STA);
 
   if (!s_scanActive) {
     s_scanCache = "";
     WiFi.scanDelete();
-    WiFi.scanNetworks(true /* async */, false /* show_hidden */,
-                      false /* passive */, 120 /* ms por canal */);
+    // Em alguns firmwares/ambientes o scan async falha no modo AP/STA ou quando
+    // a pilha Wi-Fi está ocupada. Tenta async e, se não iniciar, cai para sync.
+    const int16_t started = WiFi.scanNetworks(true /* async */, false /* show_hidden */,
+                                              false /* passive */, 120 /* ms por canal */);
+    if (started == WIFI_SCAN_FAILED) {
+      const int16_t syncCount = WiFi.scanNetworks(false /* async */, false /* show_hidden */,
+                                                  false /* passive */, 120 /* ms por canal */);
+      if (syncCount < 0) {
+        WiFi.scanDelete();
+        return sendError(500, "Falha ao buscar redes. Tente novamente.");
+      }
+      s_scanCache = buildScanJson(syncCount);
+      s_scanCacheAt = millis();
+      WiFi.scanDelete();
+      srv().sendHeader("Cache-Control", "no-store");
+      return srv().send(200, "application/json", s_scanCache);
+    }
     s_scanActive = true;
     s_scanStart = millis();
     doc["scanning"] = true;
@@ -208,7 +225,16 @@ void handleWifiScan() {
     if (millis() - s_scanStart > kScanTimeoutMs) {
       WiFi.scanDelete();
       s_scanActive = false;
-      return sendError(504, "Timeout ao buscar redes");
+      const int16_t syncCount = WiFi.scanNetworks(false /* async */, false /* show_hidden */,
+                                                  false /* passive */, 120 /* ms por canal */);
+      if (syncCount >= 0) {
+        s_scanCache = buildScanJson(syncCount);
+        s_scanCacheAt = millis();
+        WiFi.scanDelete();
+        srv().sendHeader("Cache-Control", "no-store");
+        return srv().send(200, "application/json", s_scanCache);
+      }
+      return sendError(504, "Timeout ao buscar redes. Tente novamente.");
     }
     doc["scanning"] = true;
     return sendJson(200, doc);
@@ -217,7 +243,16 @@ void handleWifiScan() {
   s_scanActive = false;
   if (count < 0) {
     WiFi.scanDelete();
-    return sendError(500, "Falha ao buscar redes");
+    const int16_t syncCount = WiFi.scanNetworks(false /* async */, false /* show_hidden */,
+                                                false /* passive */, 120 /* ms por canal */);
+    if (syncCount >= 0) {
+      s_scanCache = buildScanJson(syncCount);
+      s_scanCacheAt = millis();
+      WiFi.scanDelete();
+      srv().sendHeader("Cache-Control", "no-store");
+      return srv().send(200, "application/json", s_scanCache);
+    }
+    return sendError(500, "Falha ao buscar redes. Tente novamente.");
   }
 
   s_scanCache = buildScanJson(count);
