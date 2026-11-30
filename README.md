@@ -36,7 +36,7 @@ Tela exibida quando o Access Point de configuração está ativo:
 - **Bússola centralizada** com número do azimute em fonte VLW anti-aliada de 48 px,
   agulha vermelha, marcadores em três níveis e halo suave.
 - **Controle por toque** com botões CCW/CW e watchdog de 1,2 s para comandos via web.
-- **Presets de azimute** com `Estados Unidos` (320°) e `Europa` (40°) já prontos,
+- **Presets de azimute** com `Estados Unidos` (330°) e `Europa` (30°) já prontos,
   criação/edição de presets personalizados no site e botão `PRESETS` no CYD.
 - **Portal web responsivo** com três abas: `Inicio`, `Configurar` e `Rede`.
 - **Configurações persistidas** em NVS: nome da antena, indicativo, paleta, idioma e

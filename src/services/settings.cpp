@@ -22,7 +22,7 @@ String clean(const String& value, size_t max_len, const char* fallback) {
 }
 
 const char* const kDefaultNames[] = {"Estados Unidos", "Europa"};
-const uint16_t kDefaultAngles[] = {320, 40};
+const uint16_t kDefaultAngles[] = {330, 30};
 
 void loadPresets() {
   // 255 = chave ainda não gravada: primeiro boot usa os dois presets padrão.

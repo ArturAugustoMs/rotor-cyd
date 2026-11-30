@@ -1,6 +1,7 @@
 #include "ui/hmi.h"
 
 #include <Arduino.h>
+#include <WiFi.h>
 
 #include <cmath>
 #include <cstdio>
@@ -201,7 +202,12 @@ void drawHeader() {
 
   tft.setTextDatum(TL_DATUM);
   tft.setTextColor(C_TEXT, C_PANEL);
-  tft.drawString(name.c_str(), 8, 3, uiFont(3));
+  tft.drawString(name.c_str(), 8, 1, uiFont(3));
+
+  if (WiFi.status() == WL_CONNECTED) {
+    tft.setTextColor(C_MUTED, C_PANEL);
+    tft.drawString(WiFi.localIP().toString().c_str(), 8, 22, uiFont(0));
+  }
 
   tft.setTextDatum(TR_DATUM);
   tft.setTextColor(C_CYAN, C_PANEL);
@@ -1096,13 +1102,15 @@ void setDirection(int8_t direction) {
 }
 
 void updateDisplay(int azimuth) {
-  const int externalAzimuth = rotor::displayAngle(azimuth);
-  static float filter = static_cast<float>(externalAzimuth);
+  // Filtra no espaço interno (180..540) para evitar salto no Norte (0/360).
+  static float filter = static_cast<float>(azimuth);
   static int lastDrawn = -1;
   static unsigned long lastMs = 0;
 
-  filter += 0.28f * (static_cast<float>(externalAzimuth) - filter);
-  const int filtered = constrain(static_cast<int>(lroundf(filter)), 0, 360);
+  filter += 0.28f * (static_cast<float>(azimuth) - filter);
+  const int filteredInternal = constrain(static_cast<int>(lroundf(filter)),
+                                         rotor::kInternalMin, rotor::kInternalMax);
+  const int filtered = rotor::displayAngle(filteredInternal);
   rotor::updateDisplayedAzimuth(filtered);
 
   if (screen != Screen::MAIN || wifiAlert != WifiAlert::kNone) return;
@@ -1154,6 +1162,8 @@ void redrawCurrentScreen() {
 
 void refreshHeaderIfChanged() {
   static uint8_t lastPalette = 255;
+  static wl_status_t lastWifiStatus = WL_NO_SHIELD;
+  static IPAddress lastIp;
   const uint8_t palette = settings::get().palette;
   if (palette != lastPalette) {
     lastPalette = palette;
@@ -1161,13 +1171,21 @@ void refreshHeaderIfChanged() {
     redrawCurrentScreen();
     return;
   }
+  const wl_status_t wifiStatus = WiFi.status();
+  const IPAddress ip = WiFi.localIP();
   if (screen != Screen::MAIN) {
     if (settings::consumeChanged() && screen == Screen::PRESETS) {
       drawPresetMenu();
     }
+    lastWifiStatus = wifiStatus;
+    lastIp = ip;
     return;
   }
-  if (settings::consumeChanged()) drawHeader();
+  if (settings::consumeChanged() || wifiStatus != lastWifiStatus || ip != lastIp) {
+    drawHeader();
+  }
+  lastWifiStatus = wifiStatus;
+  lastIp = ip;
 }
 
 void setApSetupMode(bool active) {

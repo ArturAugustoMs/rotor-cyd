@@ -7,7 +7,7 @@
 namespace motor {
 namespace {
 
-// Relés ativos em nível baixo: HIGH = desligado, LOW = ligado.
+// Relés ativos em nível alto: LOW = desligado, HIGH = ligado.
 constexpr unsigned long kMaxContinuousRunMs = 60000UL;
 
 int8_t s_direction = 0;
@@ -17,8 +17,8 @@ unsigned long s_directionSince = 0;
 void apply(int8_t direction) {
   const bool cw = direction > 0;
   const bool ccw = direction < 0;
-  digitalWrite(config::kPinRelayCw, cw ? LOW : HIGH);
-  digitalWrite(config::kPinRelayCcw, ccw ? LOW : HIGH);
+  digitalWrite(config::kPinRelayCw, cw ? HIGH : LOW);
+  digitalWrite(config::kPinRelayCcw, ccw ? HIGH : LOW);
 }
 
 }  // namespace
