@@ -184,6 +184,7 @@ char wifiAlertSsid[33] = {0};
 // ---------------------------------------------------------------------------
 
 void drawHeader() {
+  tft.fillRect(0, 0, kScreenW, 42, C_BG);
   tft.fillRect(0, 0, kScreenW, 30, C_PANEL);
   tft.fillRect(0, 28, kScreenW, 2, C_CYAN);
 
@@ -202,11 +203,11 @@ void drawHeader() {
 
   tft.setTextDatum(TL_DATUM);
   tft.setTextColor(C_TEXT, C_PANEL);
-  tft.drawString(name.c_str(), 8, 1, uiFont(3));
+  tft.drawString(name.c_str(), 8, 3, uiFont(3));
 
   if (WiFi.status() == WL_CONNECTED) {
-    tft.setTextColor(C_MUTED, C_PANEL);
-    tft.drawString(WiFi.localIP().toString().c_str(), 8, 22, uiFont(0));
+    tft.setTextColor(C_MUTED, C_BG);
+    tft.drawString(WiFi.localIP().toString().c_str(), 8, 31, uiFont(0));
   }
 
   tft.setTextDatum(TR_DATUM);
